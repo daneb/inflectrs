@@ -1,6 +1,9 @@
 use pyo3::prelude::*;
 use pyo3::types::PyInt;
 
+mod pystr;
+mod underscore;
+
 /// Return the suffix that should be added to a number to denote the position
 /// in an ordered sequence such as 1st, 2nd, 3rd, 4th.
 ///
@@ -43,5 +46,7 @@ fn inflectrs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_function(wrap_pyfunction!(ordinal, m)?)?;
     m.add_function(wrap_pyfunction!(ordinalize, m)?)?;
+    m.add_function(wrap_pyfunction!(underscore::underscore, m)?)?;
+    m.add_function(wrap_pyfunction!(underscore::dasherize, m)?)?;
     Ok(())
 }
