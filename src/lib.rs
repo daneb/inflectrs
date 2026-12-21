@@ -3,6 +3,7 @@ use pyo3::types::PyInt;
 
 mod camelize;
 mod humanize;
+mod parameterize;
 mod pystr;
 mod underscore;
 
@@ -52,5 +53,7 @@ fn inflectrs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(underscore::dasherize, m)?)?;
     m.add_function(wrap_pyfunction!(humanize::humanize, m)?)?;
     m.add_function(wrap_pyfunction!(camelize::camelize, m)?)?;
+    m.add_function(wrap_pyfunction!(parameterize::transliterate, m)?)?;
+    m.add_function(wrap_pyfunction!(parameterize::parameterize, m)?)?;
     Ok(())
 }
