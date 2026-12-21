@@ -15,6 +15,14 @@ pub fn py_lower(py: Python<'_>, s: &str) -> PyResult<String> {
     PyString::new(py, s).call_method0("lower")?.extract()
 }
 
+/// Python `s.upper()`.
+pub fn py_upper(py: Python<'_>, s: &str) -> PyResult<String> {
+    if s.is_ascii() {
+        return Ok(s.to_ascii_uppercase());
+    }
+    PyString::new(py, s).call_method0("upper")?.extract()
+}
+
 /// Whether `c` matches Python `re`'s `\d` on str patterns (`str.isdecimal()`).
 pub fn is_py_decimal(py: Python<'_>, c: char) -> PyResult<bool> {
     if c.is_ascii() {
