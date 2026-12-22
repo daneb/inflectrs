@@ -42,7 +42,7 @@ const PLURALS: [(&str, &str); 23] = [
 ];
 
 /// Upstream `_irregular(singular, plural)` calls, in call order.
-const IRREGULARS: [(&str, &str); 11] = [
+pub(crate) const IRREGULARS: [(&str, &str); 11] = [
     ("person", "people"),
     ("man", "men"),
     ("human", "humans"),
@@ -57,30 +57,41 @@ const IRREGULARS: [(&str, &str); 11] = [
 ];
 
 /// One `(rule, replacement)` pair compiled for the Rust `regex` crate.
-struct Rule {
+pub(crate) struct Rule {
     regex: Regex,
     replacement: String,
+    end_anchored: bool,
 }
 
 impl Rule {
-    /// Translate a `$`-terminated Python pattern and `\1` replacement.
-    fn new(pattern: &str, replacement: &str) -> Self {
-        let body = pattern
-            .strip_suffix('$')
-            .expect("every plural rule ends in `$`");
+    /// Translate a Python pattern (usually `$`-terminated) and `\1` replacement.
+    pub(crate) fn new(pattern: &str, replacement: &str) -> Self {
+        let (body, end_anchored) = match pattern.strip_suffix('$') {
+            Some(body) => (body, true),
+            None => (pattern, false),
+        };
         let body = match body.strip_prefix("(?i)") {
             Some(rest) => format!("(?i){}", python_ignorecase_i(rest)),
             None => body.to_owned(),
         };
+        let anchor = if end_anchored { r"\z" } else { "" };
         Rule {
-            regex: Regex::new(&format!(r"{body}\z")).expect("valid plural rule"),
+            regex: Regex::new(&format!("{body}{anchor}")).expect("valid inflection rule"),
             replacement: replacement.replace(r"\1", "${1}"),
+            end_anchored,
         }
     }
 
     /// Python `re.sub(rule, replacement, word)` when the rule matches, where
     /// `$` matches just before a final newline as well as at the very end.
-    fn substitute(&self, word: &str) -> Option<String> {
+    pub(crate) fn substitute(&self, word: &str) -> Option<String> {
+        if !self.end_anchored {
+            return self.regex.is_match(word).then(|| {
+                self.regex
+                    .replace_all(word, self.replacement.as_str())
+                    .into_owned()
+            });
+        }
         let before_newline = word
             .strip_suffix('\n')
             .and_then(|stem| self.regex.captures(stem));
@@ -130,7 +141,7 @@ fn python_ignorecase_i(pattern: &str) -> String {
 }
 
 /// Upstream `caseinsensitive`: `[xX]` for every character.
-fn case_insensitive(s: &str) -> String {
+pub(crate) fn case_insensitive(s: &str) -> String {
     s.chars()
         .map(|c| format!("[{c}{}]", c.to_ascii_uppercase()))
         .collect()
