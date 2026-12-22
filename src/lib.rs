@@ -7,6 +7,7 @@ mod parameterize;
 mod pluralize;
 mod pystr;
 mod singularize;
+mod tableize;
 mod titleize;
 mod underscore;
 
@@ -62,5 +63,6 @@ fn inflectrs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("UNCOUNTABLES", PySet::new(m.py(), pluralize::UNCOUNTABLES)?)?;
     m.add_function(wrap_pyfunction!(pluralize::pluralize, m)?)?;
     m.add_function(wrap_pyfunction!(singularize::singularize, m)?)?;
+    m.add_function(wrap_pyfunction!(tableize::tableize, m)?)?;
     Ok(())
 }
