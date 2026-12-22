@@ -33,7 +33,7 @@ const PLURALS: [(&str, &str); 23] = [
     (r"(?i)([ti])um$", r"\1a"),
     (r"(?i)(buffal|potat|tomat)o$", r"\1oes"),
     (r"(?i)(bu)s$", r"\1ses"),
-    (r"(?i)(alias|status|gas)$", r"\1es"),
+    (r"(?i)(alias|status|bias|atlas|(?:^|_)gas)$", r"\1es"),
     (r"(?i)(octop|vir)i$", r"\1i"),
     (r"(?i)(octop|vir)us$", r"\1i"),
     (r"(?i)^(ax|test)is$", r"\1es"),
@@ -42,7 +42,7 @@ const PLURALS: [(&str, &str); 23] = [
 ];
 
 /// Upstream `_irregular(singular, plural)` calls, in call order.
-const IRREGULARS: [(&str, &str); 8] = [
+const IRREGULARS: [(&str, &str); 11] = [
     ("person", "people"),
     ("man", "men"),
     ("human", "humans"),
@@ -51,6 +51,9 @@ const IRREGULARS: [(&str, &str); 8] = [
     ("move", "moves"),
     ("cow", "kine"),
     ("zombie", "zombies"),
+    ("goose", "geese"),
+    ("mongoose", "mongooses"),
+    ("foot", "feet"),
 ];
 
 /// One `(rule, replacement)` pair compiled for the Rust `regex` crate.
