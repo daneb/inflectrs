@@ -1,9 +1,10 @@
 use pyo3::prelude::*;
-use pyo3::types::PyInt;
+use pyo3::types::{PyInt, PySet};
 
 mod camelize;
 mod humanize;
 mod parameterize;
+mod pluralize;
 mod pystr;
 mod underscore;
 
@@ -55,5 +56,7 @@ fn inflectrs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(camelize::camelize, m)?)?;
     m.add_function(wrap_pyfunction!(parameterize::transliterate, m)?)?;
     m.add_function(wrap_pyfunction!(parameterize::parameterize, m)?)?;
+    m.add("UNCOUNTABLES", PySet::new(m.py(), pluralize::UNCOUNTABLES)?)?;
+    m.add_function(wrap_pyfunction!(pluralize::pluralize, m)?)?;
     Ok(())
 }
