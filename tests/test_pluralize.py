@@ -58,6 +58,37 @@ def test_pluralize_matches_upstream_table(word, expected):
     assert inflectrs.pluralize(word) == expected
 
 
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("saga", "sagas"),
+        ("sagas", "sagas"),
+        ("omegas", "omegas"),
+        ("gas", "gases"),
+        ("natural_gas", "natural_gases"),
+        ("bias", "biases"),
+        ("Atlas", "Atlases"),
+        ("status", "statuses"),
+    ],
+)
+def test_pluralize_es_rule_matches_upstream_for_gas_bias_atlas(word, expected):
+    assert inflectrs.pluralize(word) == expected
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("goose", "geese"),
+        ("geese", "geese"),
+        ("mongoose", "mongooses"),
+        ("foot", "feet"),
+        ("Feet", "Feet"),
+    ],
+)
+def test_pluralize_matches_upstream_for_added_irregulars(word, expected):
+    assert inflectrs.pluralize(word) == expected
+
+
 def test_pluralize_keeps_case_of_captured_group():
     assert inflectrs.pluralize("QUIZ") == "QUIZzes"
 
