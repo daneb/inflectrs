@@ -6,6 +6,7 @@ mod humanize;
 mod parameterize;
 mod pluralize;
 mod pystr;
+mod titleize;
 mod underscore;
 
 /// Return the suffix that should be added to a number to denote the position
@@ -54,6 +55,7 @@ fn inflectrs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(underscore::dasherize, m)?)?;
     m.add_function(wrap_pyfunction!(humanize::humanize, m)?)?;
     m.add_function(wrap_pyfunction!(camelize::camelize, m)?)?;
+    m.add_function(wrap_pyfunction!(titleize::titleize, m)?)?;
     m.add_function(wrap_pyfunction!(parameterize::transliterate, m)?)?;
     m.add_function(wrap_pyfunction!(parameterize::parameterize, m)?)?;
     m.add("UNCOUNTABLES", PySet::new(m.py(), pluralize::UNCOUNTABLES)?)?;
