@@ -7,6 +7,7 @@ mod parameterize;
 mod pluralize;
 mod pystr;
 mod singularize;
+mod surrogates;
 mod tableize;
 mod titleize;
 mod underscore;

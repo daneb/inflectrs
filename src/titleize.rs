@@ -1,11 +1,11 @@
 //! Port of upstream `titleize`.
 
-use pyo3::exceptions::PyUnicodeEncodeError;
 use pyo3::prelude::*;
-use pyo3::types::{PyList, PyString};
+use pyo3::types::PyString;
 
 use crate::humanize::humanize;
 use crate::pystr::{is_py_decimal, is_py_word, py_capitalize, py_lower, py_title};
+use crate::surrogates::preserving_surrogates;
 use crate::underscore::underscore;
 
 /// Capitalize all the words and replace some characters in the string to
@@ -13,31 +13,7 @@ use crate::underscore::underscore;
 /// lowercase.
 #[pyfunction]
 pub fn titleize<'py>(word: &Bound<'py, PyString>) -> PyResult<Bound<'py, PyString>> {
-    let py = word.py();
-    match word.to_str() {
-        Ok(s) => return Ok(PyString::new(py, &titleize_str(py, s)?)),
-        Err(e) if e.is_instance_of::<PyUnicodeEncodeError>(py) => {}
-        Err(e) => return Err(e),
-    }
-
-    // Surrogates are non-word characters, like U+FFFD. Process the whole
-    // string so that _id is stripped only at the true end, then restore
-    // all markers (including any original U+FFFD) in order.
-    let re = py.import("re")?;
-    let pattern = r"[\ud800-\udfff\ufffd]";
-    let originals = re.call_method1("findall", (pattern, word))?;
-    let masked = re.call_method1("sub", (pattern, "\u{fffd}", word))?;
-    let titled = titleize_str(py, masked.cast::<PyString>()?.to_str()?)?;
-    let parts = PyList::empty(py);
-    for (i, part) in titled.split('\u{fffd}').enumerate() {
-        if i > 0 {
-            parts.append(originals.get_item(i - 1)?)?;
-        }
-        parts.append(part)?;
-    }
-    Ok(PyString::new(py, "")
-        .call_method1("join", (parts,))?
-        .cast_into::<PyString>()?)
+    preserving_surrogates(word, titleize_str)
 }
 
 fn titleize_str(py: Python<'_>, word: &str) -> PyResult<String> {
