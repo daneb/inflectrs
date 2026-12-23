@@ -53,8 +53,8 @@ fn inflectrs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_function(wrap_pyfunction!(ordinal, m)?)?;
     m.add_function(wrap_pyfunction!(ordinalize, m)?)?;
-    m.add_function(wrap_pyfunction!(underscore::underscore, m)?)?;
-    m.add_function(wrap_pyfunction!(underscore::dasherize, m)?)?;
+    m.add_function(wrap_pyfunction!(underscore::py_underscore, m)?)?;
+    m.add_function(wrap_pyfunction!(underscore::py_dasherize, m)?)?;
     m.add_function(wrap_pyfunction!(humanize::humanize, m)?)?;
     m.add_function(wrap_pyfunction!(camelize::camelize, m)?)?;
     m.add_function(wrap_pyfunction!(titleize::titleize, m)?)?;

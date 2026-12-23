@@ -44,3 +44,7 @@ def test_dasherize_raises_type_error_for_non_str_argument(word):
 def test_dasherize_without_argument_raises_type_error():
     with pytest.raises(TypeError):
         inflectrs.dasherize()
+
+
+def test_dasherize_preserves_lone_surrogates():
+    assert inflectrs.dasherize("\ud800_a\ufffd_b") == "\ud800-a\ufffd-b"

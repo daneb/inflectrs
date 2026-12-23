@@ -71,3 +71,16 @@ def test_underscore_raises_type_error_for_non_str_argument(word):
 def test_underscore_without_argument_raises_type_error():
     with pytest.raises(TypeError):
         inflectrs.underscore()
+
+
+def test_underscore_preserves_lone_surrogates():
+    assert inflectrs.underscore("\ud800A") == "\ud800a"
+    assert inflectrs.underscore("a_b\ud800") == "a_b\ud800"
+
+
+def test_underscore_splits_camel_case_around_lone_surrogates():
+    assert inflectrs.underscore("\ud800FooBar\udfff-Baz") == "\ud800foo_bar\udfff_baz"
+
+
+def test_underscore_preserves_replacement_characters_with_surrogates():
+    assert inflectrs.underscore("a\ufffdB\ud800C") == "a\ufffdb\ud800c"
