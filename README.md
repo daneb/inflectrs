@@ -20,7 +20,8 @@ crates.io yet, so build it from source as shown below. It was built by the
 
 * Upstream's `PLURALS` and `SINGULARS` rule lists aren't exposed, so you can't add your own rules. `UNCOUNTABLES` is,
   and you can add or remove words at runtime.
-* `titleize` preserves lone surrogates such as `"\ud800"`. Other functions can raise `UnicodeEncodeError` for these strings.
+* `titleize`, `underscore` and `dasherize` preserve lone surrogates, such as `"\ud800"`. The other string functions
+  raise `UnicodeEncodeError` for strings that contain them.
 
 ## Development
 
