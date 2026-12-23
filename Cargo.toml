@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "A Rust port of the Python inflection library, with Python bindings"
+repository = "https://github.com/daneb/inflectrs"
+# This is a Python package, released on PyPI. It has no public Rust API.
 publish = false
 
 [lib]
