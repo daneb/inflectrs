@@ -114,3 +114,9 @@ def test_titleize_raises_type_error_for_non_str_argument(word):
 )
 def test_previously_ported_functions_remain_exposed(name):
     assert callable(getattr(inflectrs, name, None))
+
+
+def test_titleize_preserves_surrogates_and_replacement_characters():
+    assert inflectrs.titleize("a_id\ud800myDog\ufffd2ND\udfffitem_id") == (
+        "A Id\ud800My Dog\ufffd2nd\udfffItem"
+    )
