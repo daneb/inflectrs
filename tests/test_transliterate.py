@@ -7,6 +7,8 @@ Upstream reference:
         return normalized.encode('ascii', 'ignore').decode('ascii')
 """
 
+import unicodedata
+
 import pytest
 
 import inflectrs
@@ -38,6 +40,26 @@ def test_transliterate_accepts_string_keyword():
 
 def test_transliterate_returns_str():
     assert type(inflectrs.transliterate("älämölö")) is str
+
+
+def _upstream_transliterate(string):
+    normalized = unicodedata.normalize("NFKD", string)
+    return normalized.encode("ascii", "ignore").decode("ascii")
+
+
+_ALL_NON_SURROGATE_CHARS = [
+    chr(cp) for cp in range(0x110000) if not 0xD800 <= cp <= 0xDFFF
+]
+
+
+def test_transliterate_matches_running_python_unicodedata_for_every_char():
+    differing = [
+        f"U+{ord(c):04X}: got {inflectrs.transliterate(c)!r}, "
+        f"expected {_upstream_transliterate(c)!r}"
+        for c in _ALL_NON_SURROGATE_CHARS
+        if inflectrs.transliterate(c) != _upstream_transliterate(c)
+    ]
+    assert differing == []
 
 
 @pytest.mark.parametrize("string", [None, 1])

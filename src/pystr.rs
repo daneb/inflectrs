@@ -57,6 +57,16 @@ pub fn py_capitalize(py: Python<'_>, s: &str) -> PyResult<String> {
     })
 }
 
+/// Python `unicodedata.normalize("NFKD", s)`.
+pub fn py_nfkd(py: Python<'_>, s: &str) -> PyResult<String> {
+    if s.is_ascii() {
+        return Ok(s.to_owned());
+    }
+    py.import("unicodedata")?
+        .call_method1("normalize", ("NFKD", s))?
+        .extract()
+}
+
 /// Whether `c` matches Python `re`'s `\w` on str patterns (`str.isalnum()`
 /// or `_`).
 pub fn is_py_word(py: Python<'_>, c: char) -> PyResult<bool> {

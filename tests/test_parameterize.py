@@ -15,6 +15,8 @@ Upstream reference:
         return string.lower()
 """
 
+import unicodedata
+
 import pytest
 
 import inflectrs
@@ -114,6 +116,26 @@ def test_parameterize_accepts_positional_string_and_keyword_separator():
 
 def test_parameterize_returns_str():
     assert type(inflectrs.parameterize("Donald E. Knuth")) is str
+
+
+def _upstream_transliterate(string):
+    normalized = unicodedata.normalize("NFKD", string)
+    return normalized.encode("ascii", "ignore").decode("ascii")
+
+
+_ALL_NON_SURROGATE_CHARS = [
+    chr(cp) for cp in range(0x110000) if not 0xD800 <= cp <= 0xDFFF
+]
+
+
+def test_parameterize_agrees_with_unicodedata_transliteration_for_every_char():
+    differing = [
+        f"U+{ord(c):04X}"
+        for c in _ALL_NON_SURROGATE_CHARS
+        if inflectrs.parameterize("a" + c + "b")
+        != inflectrs.parameterize("a" + _upstream_transliterate(c) + "b")
+    ]
+    assert differing == []
 
 
 @pytest.mark.parametrize("string", [None, 1])
