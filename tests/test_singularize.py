@@ -90,6 +90,32 @@ def test_singularize_keeps_species_after_it_is_restored():
     assert inflectrs.singularize("species") == "species"
 
 
+@pytest.mark.parametrize(
+    "word",
+    [
+        "specıes",  # dotless i matches 'i' under Python (?i)
+        "specİes",  # capital I with dot above matches 'i'
+        "specieſ",  # long s matches 's'
+        "jeanſ",  # long s matches 's'
+    ],
+)
+def test_singularize_leaves_uncountable_with_python_casefold_letter_unchanged(word):
+    assert inflectrs.singularize(word) == word
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("species", "species"),
+        ("Species", "Species"),
+        ("posts", "post"),
+        ("people", "person"),
+    ],
+)
+def test_singularize_keeps_existing_behaviour_for_ordinary_words(word, expected):
+    assert inflectrs.singularize(word) == expected
+
+
 @pytest.mark.parametrize("word", [None, 1, b"posts"])
 def test_singularize_raises_type_error_for_non_str_argument(word):
     with pytest.raises(TypeError):
