@@ -2,9 +2,8 @@
 
 use pyo3::prelude::*;
 use pyo3::types::PyString;
-use unicode_normalization::UnicodeNormalization;
 
-use crate::pystr::py_lower;
+use crate::pystr::{py_lower, py_nfkd};
 
 /// Replace non-ASCII characters with an ASCII approximation. If no
 /// approximation exists, the non-ASCII character is ignored.
@@ -12,14 +11,16 @@ use crate::pystr::py_lower;
 /// Upstream: NFKD-normalize, then `encode('ascii', 'ignore')`.
 #[pyfunction]
 pub fn transliterate(string: &Bound<'_, PyString>) -> PyResult<String> {
-    Ok(ascii_fold(&string.to_cow()?))
+    ascii_fold(string.py(), &string.to_cow()?)
 }
 
-fn ascii_fold(s: &str) -> String {
+/// NFKD-normalize with the running interpreter's `unicodedata`, then drop
+/// every non-ASCII character.
+fn ascii_fold(py: Python<'_>, s: &str) -> PyResult<String> {
     if s.is_ascii() {
-        return s.to_owned();
+        return Ok(s.to_owned());
     }
-    s.nfkd().filter(char::is_ascii).collect()
+    Ok(py_nfkd(py, s)?.chars().filter(char::is_ascii).collect())
 }
 
 /// Replace special characters in a string so that it may be used as part of a
@@ -28,7 +29,7 @@ fn ascii_fold(s: &str) -> String {
 #[pyo3(signature = (string, separator = "-"))]
 pub fn parameterize(string: &Bound<'_, PyString>, separator: &str) -> PyResult<String> {
     let py = string.py();
-    let ascii = ascii_fold(&string.to_cow()?);
+    let ascii = ascii_fold(py, &string.to_cow()?)?;
     let mut result = replace_unwanted(&ascii, separator);
     if !separator.is_empty() {
         let sep: Vec<char> = separator.chars().collect();
