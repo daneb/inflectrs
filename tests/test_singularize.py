@@ -3,6 +3,8 @@
 Expected values are hard-coded because upstream is not installed.
 """
 
+import re
+
 import pytest
 
 import inflectrs
@@ -114,6 +116,81 @@ def test_singularize_leaves_uncountable_with_python_casefold_letter_unchanged(wo
 )
 def test_singularize_keeps_existing_behaviour_for_ordinary_words(word, expected):
     assert inflectrs.singularize(word) == expected
+
+
+@pytest.fixture
+def uncountable():
+    """Add entries to UNCOUNTABLES for one test and remove them afterwards."""
+    added = []
+
+    def add(entry):
+        added.append(entry)
+        inflectrs.UNCOUNTABLES.add(entry)
+
+    try:
+        yield add
+    finally:
+        for entry in added:
+            inflectrs.UNCOUNTABLES.discard(entry)
+
+
+@pytest.mark.parametrize("word", ["posts", "Blog Posts"])
+def test_singularize_matches_dot_pattern_entry_at_end_of_word(uncountable, word):
+    uncountable("p.sts")
+    assert inflectrs.singularize(word) == word
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("reposts", "repost"),
+        ("cats", "cat"),
+    ],
+)
+def test_singularize_pattern_entry_needs_word_boundary_and_spares_other_words(
+    uncountable, word, expected
+):
+    uncountable("p.sts")
+    assert inflectrs.singularize(word) == expected
+
+
+@pytest.mark.parametrize("word", ["databases", "datasets"])
+def test_singularize_matches_group_alternation_pattern_entry(uncountable, word):
+    uncountable("data(sets|bases)")
+    assert inflectrs.singularize(word) == word
+
+
+def test_singularize_matches_character_class_quantifier_pattern_entry(uncountable):
+    uncountable(r"\d+s")
+    assert inflectrs.singularize("90s") == "90s"
+
+
+def test_singularize_raises_re_error_for_invalid_pattern_entry(uncountable):
+    uncountable("(")
+    with pytest.raises(re.error):
+        inflectrs.singularize("cats")
+
+
+def test_singularize_keeps_plain_hyphenated_entry_matching(uncountable):
+    uncountable("blog-posts")
+    assert inflectrs.singularize("new blog-posts") == "new blog-posts"
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("posts", "post"),
+        ("species", "species"),
+    ],
+)
+def test_singularize_with_default_uncountables_only(word, expected):
+    assert inflectrs.singularize(word) == expected
+
+
+def test_singularize_pattern_entries_are_removed_after_tests():
+    assert not {"p.sts", "data(sets|bases)", r"\d+s", "(", "blog-posts"} & set(
+        inflectrs.UNCOUNTABLES
+    )
 
 
 @pytest.mark.parametrize("word", [None, 1, b"posts"])

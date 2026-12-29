@@ -108,12 +108,36 @@ fn ends_with_word(py: Python<'_>, word: &str, entry: &str) -> PyResult<bool> {
     Ok(is_word(before)? != is_word(first)?)
 }
 
+/// Whether `entry` has no regex metacharacters, so literal matching gives the same result.
+fn is_plain(entry: &str) -> bool {
+    entry
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '-' | '_'))
+}
+
+/// Upstream `re.search(r'(?i)\b(%s)\Z' % entry, word)`, run by Python's `re`.
+fn ends_with_pattern(re: &Bound<'_, PyModule>, word: &str, entry: &str) -> PyResult<bool> {
+    let pattern = format!(r"(?i)\b({entry})\Z");
+    Ok(!re.call_method1("search", (pattern, word))?.is_none())
+}
+
 /// Whether `word` ends in any entry of the current `inflectrs.UNCOUNTABLES`.
 fn is_uncountable(py: Python<'_>, word: &str) -> PyResult<bool> {
     let uncountables = PyModule::import(py, "inflectrs")?.getattr("UNCOUNTABLES")?;
+    let mut re = None;
     for entry in uncountables.try_iter()? {
         let entry = entry?.str()?;
-        if ends_with_word(py, word, &entry.to_cow()?)? {
+        let entry = entry.to_cow()?;
+        let matched = if is_plain(&entry) {
+            ends_with_word(py, word, &entry)?
+        } else {
+            let re = match &re {
+                Some(re) => re,
+                None => re.insert(PyModule::import(py, "re")?),
+            };
+            ends_with_pattern(re, word, &entry)?
+        };
+        if matched {
             return Ok(true);
         }
     }
