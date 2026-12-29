@@ -118,6 +118,23 @@ def test_singularize_keeps_existing_behaviour_for_ordinary_words(word, expected)
     assert inflectrs.singularize(word) == expected
 
 
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("men", "man"),
+        ("Women", "Woman"),
+        ("children", "child"),
+        ("grandchildren", "grandchild"),
+        ("oxen", "ox"),
+        ("Oxen", "Ox"),
+        ("oxens", "oxs"),  # upstream's "oxen" rule isn't anchored to the end
+        ("boxen", "boxen"),
+    ],
+)
+def test_singularize_same_letter_irregulars_and_oxen(word, expected):
+    assert inflectrs.singularize(word) == expected
+
+
 @pytest.fixture
 def uncountable():
     """Add entries to UNCOUNTABLES for one test and remove them afterwards."""

@@ -3,6 +3,8 @@
 use pyo3::prelude::*;
 use pyo3::types::PyString;
 
+use crate::pystr::{is_py_word, py_upper};
+
 /// Capitalize the first word and turn underscores into spaces and strip a
 /// trailing ``"_id"``, like Rails, to create pretty output.
 ///
@@ -49,18 +51,9 @@ fn capitalize_first_word_char(py: Python<'_>, s: &str) -> PyResult<String> {
     let Some(first) = s.chars().next() else {
         return Ok(String::new());
     };
-    let rest = &s[first.len_utf8()..];
-    if first.is_ascii() {
-        if first.is_ascii_alphanumeric() || first == '_' {
-            return Ok(format!("{}{rest}", first.to_ascii_uppercase()));
-        }
+    if !is_py_word(py, first)? {
         return Ok(s.to_owned());
     }
-    let mut buf = [0u8; 4];
-    let head = PyString::new(py, first.encode_utf8(&mut buf));
-    if !head.call_method0("isalnum")?.extract::<bool>()? {
-        return Ok(s.to_owned());
-    }
-    let upper: String = head.call_method0("upper")?.extract()?;
-    Ok(format!("{upper}{rest}"))
+    let (head, rest) = s.split_at(first.len_utf8());
+    Ok(format!("{}{rest}", py_upper(py, head)?))
 }

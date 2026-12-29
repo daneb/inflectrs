@@ -55,6 +55,25 @@ def test_humanize_uppercases_first_char_with_python_semantics():
     assert inflectrs.humanize("ß_x") == "SS x"
 
 
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("a\u0130", "Ai\u0307"),
+        ("\u0130x", "I\u0307x"),
+    ],
+)
+def test_humanize_lowercases_dotted_capital_i_to_two_characters(word, expected):
+    assert inflectrs.humanize(word) == expected
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [("\u2014foo_BAR", "\u2014foo bar"), ("\u20ac_id", "\u20ac")],
+)
+def test_humanize_keeps_non_ascii_first_char_that_is_not_a_word_char(word, expected):
+    assert inflectrs.humanize(word) == expected
+
+
 def test_humanize_does_not_capitalize_leading_space():
     assert inflectrs.humanize("_foo") == " foo"
 

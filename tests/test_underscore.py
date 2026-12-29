@@ -9,9 +9,42 @@ Upstream reference:
         return word.lower()
 """
 
+import itertools
+import re
+
 import pytest
 
 import inflectrs
+
+
+def upstream_underscore(word):
+    word = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", word)
+    word = re.sub(r"([a-z\d])([A-Z])", r"\1_\2", word)
+    word = word.replace("-", "_")
+    return word.lower()
+
+
+def test_underscore_matches_upstream_for_every_short_combination():
+    words = [
+        "".join(letters)
+        for length in range(1, 7)
+        for letters in itertools.product("aBC1-_", repeat=length)
+    ]
+    differing = [w for w in words if inflectrs.underscore(w) != upstream_underscore(w)]
+    assert differing == []
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("ABCd", "ab_cd"),
+        ("ABcDEf", "a_bc_d_ef"),
+        ("aBCd", "a_b_cd"),
+        ("a1BCd", "a1_b_cd"),
+    ],
+)
+def test_underscore_splits_overlapping_acronyms_and_words(word, expected):
+    assert inflectrs.underscore(word) == expected
 
 
 def test_underscore_splits_camel_case():

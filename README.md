@@ -27,6 +27,13 @@ later. It was built by the [lightsOff](https://github.com/daneb/lightsOff) facto
 * `titleize`, `underscore` and `dasherize` preserve lone surrogates, such as `"\ud800"`. The other string functions
   raise `UnicodeEncodeError` for strings that contain them.
 
+## Uncountable words
+
+`UNCOUNTABLES` holds the words whose singular and plural are the same, and you can add your own. As in `inflection`,
+`singularize` treats each entry as a regular expression, and `pluralize` compares it with the whole word. Never build
+entries from untrusted input: a badly written pattern can make `singularize` very slow, and an invalid one makes it raise
+`re.error`.
+
 ## Development
 
 ```bash
