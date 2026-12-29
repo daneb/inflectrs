@@ -81,7 +81,16 @@ fn singulars() -> &'static [Rule] {
 
 /// Case-insensitive equality of two characters, as under Python's `(?i)`.
 fn chars_match(a: char, b: char) -> bool {
-    a == b || a.to_lowercase().eq(b.to_lowercase())
+    a == b || a.to_lowercase().eq(b.to_lowercase()) || py_fold(a) == py_fold(b)
+}
+
+/// Python `re` folds U+0130 and U+0131 to `i` and U+017F to `s` under `(?i)`.
+fn py_fold(c: char) -> char {
+    match c {
+        'I' | '\u{130}' | '\u{131}' => 'i',
+        'S' | '\u{17F}' => 's',
+        _ => c,
+    }
 }
 
 /// Upstream `re.search(r'(?i)\b(%s)\Z' % entry, word)` for a literal `entry`.
