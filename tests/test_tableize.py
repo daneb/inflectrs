@@ -74,11 +74,6 @@ def test_tableize_sees_in_place_add_to_uncountables():
         assert inflectrs.tableize("Post") == "post"
     finally:
         inflectrs.UNCOUNTABLES.discard("post")
-
-
-def test_tableize_after_in_place_add_is_undone():
-    inflectrs.UNCOUNTABLES.add("post")
-    inflectrs.UNCOUNTABLES.discard("post")
     assert inflectrs.tableize("Post") == "posts"
 
 
@@ -89,12 +84,6 @@ def test_tableize_honours_rebound_uncountables():
         assert inflectrs.tableize("Post") == "post"
     finally:
         inflectrs.UNCOUNTABLES = original
-
-
-def test_tableize_after_rebinding_back():
-    original = inflectrs.UNCOUNTABLES
-    inflectrs.UNCOUNTABLES = {"post"}
-    inflectrs.UNCOUNTABLES = original
     assert inflectrs.tableize("Post") == "posts"
 
 
