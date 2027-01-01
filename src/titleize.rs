@@ -3,7 +3,7 @@
 use pyo3::prelude::*;
 use pyo3::types::PyString;
 
-use crate::humanize::humanize;
+use crate::humanize::humanize_str;
 use crate::pystr::{is_py_decimal, is_py_word, py_capitalize, py_lower, py_title};
 use crate::surrogates::preserving_surrogates;
 use crate::underscore::underscore;
@@ -19,7 +19,7 @@ pub fn titleize<'py>(word: &Bound<'py, PyString>) -> PyResult<Bound<'py, PyStrin
 fn titleize_str(py: Python<'_>, word: &str) -> PyResult<String> {
     let word = lower_ordinals(py, word)?;
     let underscored = underscore(&PyString::new(py, &word))?;
-    let humanized = humanize(&PyString::new(py, &underscored))?;
+    let humanized = humanize_str(py, &underscored)?;
     let titled = py_title(py, &humanized)?;
     let capitalized = capitalize_word_starts(py, &titled)?;
     lower_ordinals(py, &capitalized)

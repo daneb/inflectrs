@@ -4,6 +4,7 @@ use pyo3::prelude::*;
 use pyo3::types::PyString;
 
 use crate::pystr::{is_py_word, py_upper};
+use crate::surrogates::preserving_surrogates;
 
 /// Capitalize the first word and turn underscores into spaces and strip a
 /// trailing ``"_id"``, like Rails, to create pretty output.
@@ -11,9 +12,12 @@ use crate::pystr::{is_py_word, py_upper};
 /// Upstream: strip `_id$`, replace `_` with ` `, lowercase every
 /// `(?i)[a-z\d]*` run, then uppercase a leading `\w` character.
 #[pyfunction]
-pub fn humanize(word: &Bound<'_, PyString>) -> PyResult<String> {
-    let py = word.py();
-    let word = word.to_str()?;
+pub fn humanize<'py>(word: &Bound<'py, PyString>) -> PyResult<Bound<'py, PyString>> {
+    preserving_surrogates(word, humanize_str)
+}
+
+/// `humanize` on a Rust string, for callers that already hold one.
+pub fn humanize_str(py: Python<'_>, word: &str) -> PyResult<String> {
     let spaced = strip_trailing_id(word).replace('_', " ");
     let lowered = lower_ignorecase_ascii_letters(&spaced);
     capitalize_first_word_char(py, &lowered)
