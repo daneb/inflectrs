@@ -89,6 +89,18 @@ def test_pluralize_matches_upstream_for_added_irregulars(word, expected):
     assert inflectrs.pluralize(word) == expected
 
 
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("\ud800cat", "\ud800cats"),
+        ("cat\ud800", "cat\ud800s"),
+        ("a�\ud800 person", "a�\ud800 people"),
+    ],
+)
+def test_pluralize_keeps_lone_surrogates(word, expected):
+    assert inflectrs.pluralize(word) == expected
+
+
 def test_pluralize_keeps_case_of_captured_group():
     assert inflectrs.pluralize("QUIZ") == "QUIZzes"
 

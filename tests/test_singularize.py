@@ -48,6 +48,22 @@ def test_singularize_matches_upstream_table(word, expected):
     assert inflectrs.singularize(word) == expected
 
 
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("\ud800cats", "\ud800cat"),
+        ("cats\ud800", "cats\ud800"),
+        ("\ud800people", "\ud800person"),
+    ],
+)
+def test_singularize_keeps_lone_surrogates(word, expected):
+    assert inflectrs.singularize(word) == expected
+
+
+def test_singularize_leaves_uncountable_with_leading_lone_surrogate_unchanged():
+    assert inflectrs.singularize("\udfffspecies") == "\udfffspecies"
+
+
 def test_singularize_sees_in_place_add_to_uncountables():
     try:
         inflectrs.UNCOUNTABLES.add("posts")
