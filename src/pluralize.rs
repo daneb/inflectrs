@@ -7,6 +7,7 @@ use pyo3::types::PyString;
 use regex::{Captures, Regex};
 
 use crate::pystr::py_lower;
+use crate::surrogates::preserving_surrogates;
 
 /// Upstream `UNCOUNTABLES`, exposed on the module as a mutable `set`.
 pub const UNCOUNTABLES: [&str; 11] = [
@@ -189,14 +190,17 @@ fn is_uncountable(py: Python<'_>, word: &str) -> PyResult<bool> {
         .contains(py_lower(py, word)?)
 }
 
+/// Upstream `pluralize` on a string that is already valid UTF-8.
+pub(crate) fn pluralize_str(py: Python<'_>, word: &str) -> PyResult<String> {
+    if word.is_empty() || is_uncountable(py, word)? {
+        return Ok(word.to_owned());
+    }
+    let plural = plurals().iter().find_map(|rule| rule.substitute(word));
+    Ok(plural.unwrap_or_else(|| word.to_owned()))
+}
+
 /// Return the plural form of a word.
 #[pyfunction]
-pub fn pluralize(word: &Bound<'_, PyString>) -> PyResult<String> {
-    let py = word.py();
-    let word = word.to_cow()?;
-    if word.is_empty() || is_uncountable(py, &word)? {
-        return Ok(word.into_owned());
-    }
-    let plural = plurals().iter().find_map(|rule| rule.substitute(&word));
-    Ok(plural.unwrap_or_else(|| word.into_owned()))
+pub fn pluralize<'py>(word: &Bound<'py, PyString>) -> PyResult<Bound<'py, PyString>> {
+    preserving_surrogates(word, pluralize_str)
 }

@@ -27,6 +27,10 @@ def test_tableize_matches_upstream_examples(word, expected):
     assert inflectrs.tableize(word) == expected
 
 
+def test_tableize_keeps_lone_surrogates():
+    assert inflectrs.tableize("\ud800RawScorer") == "\ud800raw_scorers"
+
+
 def test_tableize_returns_str():
     assert type(inflectrs.tableize("RawScaledScorer")) is str
 
