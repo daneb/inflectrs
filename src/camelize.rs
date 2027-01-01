@@ -4,6 +4,7 @@ use pyo3::prelude::*;
 use pyo3::types::PyString;
 
 use crate::pystr::{py_lower, py_upper};
+use crate::surrogates::preserving_surrogates;
 
 /// Convert strings to CamelCase.
 ///
@@ -11,9 +12,14 @@ use crate::pystr::{py_lower, py_upper};
 /// or, for lowerCamelCase, `string[:1].lower() + camelize(string)[1:]`.
 #[pyfunction]
 #[pyo3(signature = (string, uppercase_first_letter = true))]
-pub fn camelize(string: &Bound<'_, PyString>, uppercase_first_letter: bool) -> PyResult<String> {
-    let py = string.py();
-    let string = string.to_str()?;
+pub fn camelize<'py>(
+    string: &Bound<'py, PyString>,
+    uppercase_first_letter: bool,
+) -> PyResult<Bound<'py, PyString>> {
+    preserving_surrogates(string, |py, s| camelize_str(py, s, uppercase_first_letter))
+}
+
+fn camelize_str(py: Python<'_>, string: &str, uppercase_first_letter: bool) -> PyResult<String> {
     let upper = upper_camelize(py, string)?;
     if uppercase_first_letter {
         return Ok(upper);
