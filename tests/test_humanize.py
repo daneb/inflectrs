@@ -92,6 +92,27 @@ def test_humanize_raises_type_error_for_non_str_argument(word):
         inflectrs.humanize(word)
 
 
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("employee_salary\ud800", "Employee salary\ud800"),
+        ("\ud800Author_id", "\ud800author"),
+        ("Post\udfffTITLE_id\n", "Post\udffftitle\n"),
+        ("a�B\ud800_c", "A�b\ud800 c"),
+    ],
+)
+def test_humanize_keeps_lone_surrogates(word, expected):
+    assert inflectrs.humanize(word) == expected
+
+
+def test_humanize_with_lone_surrogate_returns_str():
+    assert type(inflectrs.humanize("a_b\ud800")) is str
+
+
+def test_humanize_without_surrogate_returns_str():
+    assert type(inflectrs.humanize("a_b")) is str
+
+
 def test_humanize_without_argument_raises_type_error():
     with pytest.raises(TypeError):
         inflectrs.humanize()
