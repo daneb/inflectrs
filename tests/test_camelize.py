@@ -83,6 +83,38 @@ def test_camelize_keeps_trailing_newline():
     assert inflectrs.camelize("foo_bar\n") == "FooBar\n"
 
 
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        (("device_type\ud800",), "DeviceType\ud800"),
+        (("\ud800device_type",), "\ud800deviceType"),
+        (("a_\udfffb",), "A\udfffb"),
+        (("Device_type\ud800", False), "deviceType\ud800"),
+        (("a�b\ud800_c",), "A�b\ud800C"),
+    ],
+    ids=["trailing", "leading", "after-underscore", "lower-camel", "with-fffd"],
+)
+def test_camelize_keeps_lone_surrogates(args, expected):
+    result = inflectrs.camelize(*args)
+    assert result == expected
+    assert type(result) is str
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        (("a_�b",), "A�b"),
+        (("�_x",), "�X"),
+        (("�_x", False), "�X"),
+        (("a__b", False), "a_b"),
+    ],
+)
+def test_camelize_without_surrogates_is_unchanged(args, expected):
+    result = inflectrs.camelize(*args)
+    assert result == expected
+    assert type(result) is str
+
+
 @pytest.mark.parametrize("value", [None, 123])
 def test_camelize_raises_type_error_for_non_str_argument(value):
     with pytest.raises(TypeError):
