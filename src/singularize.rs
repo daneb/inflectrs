@@ -7,6 +7,7 @@ use pyo3::types::PyString;
 
 use crate::pluralize::{case_insensitive, Rule, IRREGULARS};
 use crate::pystr::is_py_word;
+use crate::surrogates::preserving_surrogates;
 
 /// Upstream `SINGULARS` before the irregulars are inserted, in Python syntax.
 const SINGULARS: [(&str, &str); 34] = [
@@ -146,12 +147,15 @@ fn is_uncountable(py: Python<'_>, word: &str) -> PyResult<bool> {
 
 /// Return the singular form of a word, the reverse of `pluralize`.
 #[pyfunction]
-pub fn singularize(word: &Bound<'_, PyString>) -> PyResult<String> {
-    let py = word.py();
-    let word = word.to_cow()?;
-    if is_uncountable(py, &word)? {
-        return Ok(word.into_owned());
+pub fn singularize<'py>(word: &Bound<'py, PyString>) -> PyResult<Bound<'py, PyString>> {
+    preserving_surrogates(word, singularize_str)
+}
+
+/// Upstream `singularize` on a string that is already valid UTF-8.
+fn singularize_str(py: Python<'_>, word: &str) -> PyResult<String> {
+    if is_uncountable(py, word)? {
+        return Ok(word.to_owned());
     }
-    let singular = singulars().iter().find_map(|rule| rule.substitute(&word));
-    Ok(singular.unwrap_or_else(|| word.into_owned()))
+    let singular = singulars().iter().find_map(|rule| rule.substitute(word));
+    Ok(singular.unwrap_or_else(|| word.to_owned()))
 }
