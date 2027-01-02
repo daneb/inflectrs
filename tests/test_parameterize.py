@@ -138,6 +138,22 @@ def test_parameterize_agrees_with_unicodedata_transliteration_for_every_char():
     assert differing == []
 
 
+def test_parameterize_returns_empty_string_for_only_a_lone_surrogate():
+    assert inflectrs.parameterize("\ud800") == ""
+
+
+def test_parameterize_drops_lone_surrogate_before_a_space():
+    assert inflectrs.parameterize("Donald\ud800 E. Knuth") == "donald-e-knuth"
+
+
+def test_parameterize_lone_surrogate_between_letters_produces_no_separator():
+    assert inflectrs.parameterize("a\ud800b") == "ab"
+
+
+def test_parameterize_leading_lone_surrogate_with_underscore_separator():
+    assert inflectrs.parameterize("\ud800a b", "_") == "a_b"
+
+
 @pytest.mark.parametrize("string", [None, 1])
 def test_parameterize_raises_type_error_for_non_str_argument(string):
     with pytest.raises(TypeError):

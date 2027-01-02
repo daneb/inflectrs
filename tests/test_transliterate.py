@@ -62,6 +62,14 @@ def test_transliterate_matches_running_python_unicodedata_for_every_char():
     assert differing == []
 
 
+def test_transliterate_drops_lone_surrogates_mixed_with_transliterable_chars():
+    assert inflectrs.transliterate("\ud800älamölo\udfff") == "alamolo"
+
+
+def test_transliterate_returns_empty_string_for_only_a_lone_surrogate():
+    assert inflectrs.transliterate("\ud800") == ""
+
+
 @pytest.mark.parametrize("string", [None, 1])
 def test_transliterate_raises_type_error_for_non_str_argument(string):
     with pytest.raises(TypeError):
