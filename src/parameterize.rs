@@ -11,11 +11,13 @@ use crate::pystr::{py_lower, py_nfkd};
 /// Upstream: NFKD-normalize, then `encode('ascii', 'ignore')`.
 #[pyfunction]
 pub fn transliterate(string: &Bound<'_, PyString>) -> PyResult<String> {
-    ascii_fold(string.py(), &string.to_cow()?)
+    ascii_fold(string.py(), &string.to_string_lossy())
 }
 
 /// NFKD-normalize with the running interpreter's `unicodedata`, then drop
-/// every non-ASCII character.
+/// every non-ASCII character. Callers pass `to_string_lossy()` text: lone
+/// surrogates become U+FFFD there, which (like the surrogate upstream) has no
+/// decomposition and is dropped here.
 fn ascii_fold(py: Python<'_>, s: &str) -> PyResult<String> {
     if s.is_ascii() {
         return Ok(s.to_owned());
@@ -29,7 +31,7 @@ fn ascii_fold(py: Python<'_>, s: &str) -> PyResult<String> {
 #[pyo3(signature = (string, separator = "-"))]
 pub fn parameterize(string: &Bound<'_, PyString>, separator: &str) -> PyResult<String> {
     let py = string.py();
-    let ascii = ascii_fold(py, &string.to_cow()?)?;
+    let ascii = ascii_fold(py, &string.to_string_lossy())?;
     let mut result = replace_unwanted(&ascii, separator);
     if !separator.is_empty() {
         let sep: Vec<char> = separator.chars().collect();
